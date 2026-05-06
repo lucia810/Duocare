@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    x:Class="Duocare.Views.ChooseFormPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    Title="Selecciona una opción">
+
+    <VerticalStackLayout Padding="30" Spacing="25">
+
+        <Label Text="¿Qué formulario quieres abrir?"
+               FontSize="22"
+               HorizontalOptions="Center"
+               FontAttributes="Bold" />
+
+        <Button Text="Formulario de Niño 👶"
+                Clicked="OnChildClicked"
+                BackgroundColor="#4CAF50"
+                TextColor="White"
+                CornerRadius="12"/>
+
+        <Button Text="Formulario de Mascota 🐶"
+                Clicked="OnPetClicked"
+                BackgroundColor="#2196F3"
+                TextColor="White"
+                CornerRadius="12"/>
+
+        <Button Text="Formulario Combinado 👨‍👧‍👦"
+                Clicked="OnCombinedClicked"
+                BackgroundColor="#9C27B0"
+                TextColor="White"
+                CornerRadius="12"/>
+
+    </VerticalStackLayout>
+</ContentPage>

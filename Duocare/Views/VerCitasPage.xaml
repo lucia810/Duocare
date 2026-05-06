@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    x:Class="Duocare.Views.VerCitasPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:viewmodels="clr-namespace:Duocare.ViewModels"
+    x:Name="Root"
+    BackgroundColor="#050B12">
+
+    <ContentPage.BindingContext>
+        <viewmodels:VerCitasViewModel />
+    </ContentPage.BindingContext>
+
+    <ScrollView>
+        <VerticalStackLayout Padding="20" Spacing="20">
+
+            <Label Text="Mis Citas"
+                   FontSize="32"
+                   FontAttributes="Bold"
+                   TextColor="White" />
+
+            <CollectionView ItemsSource="{Binding Appointments}"
+                            SelectionMode="None">
+
+                <CollectionView.ItemTemplate>
+                    <DataTemplate>
+                        <Frame CornerRadius="16"
+                               Padding="16"
+                               BackgroundColor="#0D1622"
+                               HasShadow="True"
+                               Margin="0,6">
+
+                            <VerticalStackLayout Spacing="10">
+
+                                <Label Text="{Binding Date, StringFormat='{}{0:dddd, d MMMM HH:mm}'}"
+                                       FontSize="18"
+                                       FontAttributes="Bold"
+                                       TextColor="White" />
+
+                                <HorizontalStackLayout Spacing="8">
+                                    <Label Text="📍" FontSize="18" />
+                                    <Label Text="{Binding Address}"
+                                           FontSize="16"
+                                           TextColor="#B0B0B0" />
+                                </HorizontalStackLayout>
+
+                                <HorizontalStackLayout Spacing="10">
+
+                                    <Button Text="Ver ubicación"
+                                            BackgroundColor="#7FB3D5"
+                                            TextColor="Black"
+                                            CornerRadius="12"
+                                            Command="{Binding BindingContext.OpenMapCommand, Source={x:Reference Root}}"
+                                            CommandParameter="{Binding}" />
+
+                                    <Button Text="Eliminar"
+                                            BackgroundColor="Red"
+                                            TextColor="White"
+                                            CornerRadius="12"
+                                            Command="{Binding BindingContext.DeleteCommand, Source={x:Reference Root}}"
+                                            CommandParameter="{Binding}" />
+
+                                </HorizontalStackLayout>
+
+                            </VerticalStackLayout>
+
+                        </Frame>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+
+        </VerticalStackLayout>
+    </ScrollView>
+
+</ContentPage>
