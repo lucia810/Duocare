@@ -8,6 +8,7 @@ using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Text.Json;
+using Duocare.Models;
 
 namespace Duocare.ViewModels;
 
@@ -67,7 +68,7 @@ public partial class CombinedFormViewModel : ObservableObject
         RemoveCombinedCommand = new RelayCommand(OnRemoveCombined);
 
         ResetForm();
-    } // [2](https://learn.microsoft.com/en-us/aspnet/core/security/authentication/configure-jwt-bearer-authentication?view=aspnetcore-10.0)
+    }
 
     partial void OnSpeciesChanged(string value)
     {
@@ -76,14 +77,14 @@ public partial class CombinedFormViewModel : ObservableObject
             LoadBreeds(value);
             Breed = "";
         }
-    } // [2](https://learn.microsoft.com/en-us/aspnet/core/security/authentication/configure-jwt-bearer-authentication?view=aspnetcore-10.0)
+    }
 
     private void LoadBreeds(string species)
     {
         BreedList.Clear();
         if (_breedsBySpecies.TryGetValue(species, out var list))
             foreach (var b in list) BreedList.Add(b);
-    } // [2](https://learn.microsoft.com/en-us/aspnet/core/security/authentication/configure-jwt-bearer-authentication?view=aspnetcore-10.0)
+    }
 
     private void ResetForm()
     {
@@ -100,7 +101,7 @@ public partial class CombinedFormViewModel : ObservableObject
         PetAge = "";
         PetAllergies = "";
         PetMedication = "";
-    } // [2](https://learn.microsoft.com/en-us/aspnet/core/security/authentication/configure-jwt-bearer-authentication?view=aspnetcore-10.0)
+    }
 
     private async void OnSave()
     {
@@ -128,7 +129,6 @@ public partial class CombinedFormViewModel : ObservableObject
             var combinedMedication =
                 $"Niño: {ChildMedication ?? ""} | Mascota: {PetMedication ?? ""}";
 
-            // ⭐ JSON estructurado (niño + mascota)
             var extraDataJson = JsonSerializer.Serialize(new
             {
                 child = new
@@ -152,7 +152,7 @@ public partial class CombinedFormViewModel : ObservableObject
 
             var dto = new RecordCreateRequest(
                 Name: $"{ChildName.Trim()} + {PetName.Trim()}",
-                Type: "Both",
+                Type: "Ambos",   // ⭐ CAMBIADO
                 Medication: combinedMedication,
                 MedicalData: childMedicalData + "\n" + petMedicalData,
                 Notes: "",
@@ -161,17 +161,63 @@ public partial class CombinedFormViewModel : ObservableObject
 
             await _api.CreateRecordAsync(dto);
 
-            Preferences.Set("ProfileCompleted", true);
+            // ⭐⭐⭐ GUARDAR EN LA LISTA DE FICHAS ⭐⭐⭐
+            var email = Preferences.Get("CurrentUserEmail", "");
 
-            await Application.Current.MainPage.DisplayAlert("Guardado", "Ficha combinada guardada en el servidor", "OK");
+            // 1. Cargar lista existente
+            var json = Preferences.Get($"Fichas_{email}", "[]");
+            var lista = JsonSerializer.Deserialize<List<FichaModel>>(json) ?? new List<FichaModel>();
 
-            if (Shell.Current != null)
-                await Shell.Current.GoToAsync("//DashboardPage");
+            // 2. Crear ficha combinada (manteniendo ID si es edición)
+            var ficha = new FichaModel
+            {
+                Id = Preferences.Get("FichaEnEdicionId", Guid.NewGuid().ToString()),
+                Tipo = "Ambos",   // ⭐ CAMBIADO
+                Datos = new Dictionary<string, string>
+                {
+                    { "Nombre del niño", ChildName },
+                    { "Edad del niño", ChildAge },
+                    { "Alergias del niño", ChildAllergies },
+                    { "Condiciones del niño", ChildConditions },
+                    { "Medicación del niño", ChildMedication },
+
+                    { "Nombre de la mascota", PetName },
+                    { "Especie", Species },
+                    { "Raza", Breed },
+                    { "Edad de la mascota", PetAge },
+                    { "Alergias de la mascota", PetAllergies },
+                    { "Medicación de la mascota", PetMedication }
+                }
+            };
+
+            // ⭐⭐⭐ EDICIÓN REAL (REEMPLAZAR, NO DUPLICAR) ⭐⭐⭐
+            var editId = Preferences.Get("FichaEnEdicionId", null);
+
+            if (editId != null)
+            {
+                var index = lista.FindIndex(f => f.Id == editId);
+
+                if (index != -1)
+                {
+                    lista[index] = ficha; // reemplazar
+                }
+
+                Preferences.Remove("FichaEnEdicion");
+                Preferences.Remove("FichaEnEdicionId");
+            }
             else
             {
-                Application.Current.MainPage = new AppShell();
-                await Shell.Current.GoToAsync("//DashboardPage");
+                lista.Add(ficha); // nueva ficha
             }
+
+            // 4. Guardar lista actualizada
+            Preferences.Set($"Fichas_{email}", JsonSerializer.Serialize(lista));
+
+            Preferences.Set("ProfileCompleted", true);
+
+            await Application.Current.MainPage.DisplayAlert("Guardado", "Ficha combinada guardada correctamente", "OK");
+
+            await Shell.Current.GoToAsync("//DashboardPage");
         }
         catch (Exception ex)
         {
@@ -183,10 +229,10 @@ public partial class CombinedFormViewModel : ObservableObject
     {
         if (Shell.Current != null)
             await Shell.Current.GoToAsync(nameof(CombinedFormPage));
-    } // [2](https://learn.microsoft.com/en-us/aspnet/core/security/authentication/configure-jwt-bearer-authentication?view=aspnetcore-10.0)
+    }
 
     private void OnRemoveCombined()
     {
         ResetForm();
-    } // [2](https://learn.microsoft.com/en-us/aspnet/core/security/authentication/configure-jwt-bearer-authentication?view=aspnetcore-10.0)
+    }
 }

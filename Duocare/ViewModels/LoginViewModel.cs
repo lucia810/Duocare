@@ -44,6 +44,9 @@ public partial class LoginViewModel : ObservableObject
 
             var emailKey = result.Email.Trim().ToLowerInvariant();
 
+            // ============================
+            // GUARDAR DATOS DEL USUARIO
+            // ============================
             Preferences.Set("CurrentUserEmail", emailKey);
             Preferences.Set("AuthToken", result.Token);
 
@@ -68,12 +71,12 @@ public partial class LoginViewModel : ObservableObject
                 Preferences.Set("CurrentUserPhotoPath", photoPath);
             }
 
-            // ===============================
-            // NAVEGAR A LA PANTALLA DE OPCIONES
-            // ===============================
+            // ============================
+            // SIEMPRE IR AL DASHBOARD
+            // ============================
             Application.Current.MainPage = new AppShell();
             await Task.Delay(150);
-            await Shell.Current.GoToAsync("//ChooseFormPage");
+            await Shell.Current.GoToAsync("//DashboardPage");
         }
         catch (Exception ex)
         {

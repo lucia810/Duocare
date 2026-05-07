@@ -14,6 +14,9 @@
         <vm:AppShellViewModel />
     </Shell.BindingContext>
 
+    <!-- ===========================
+         CABECERA DEL MENÚ LATERAL
+         =========================== -->
     <Shell.FlyoutHeader>
         <VerticalStackLayout Padding="20,40,20,20"
                              Spacing="10"
@@ -75,6 +78,10 @@
         </VerticalStackLayout>
     </Shell.FlyoutHeader>
 
+    <!-- ===========================
+         OPCIONES DEL MENÚ
+         =========================== -->
+
     <FlyoutItem Title="🏠 Dashboard">
         <ShellContent Route="DashboardPage"
                       ContentTemplate="{DataTemplate views:DashboardPage}" />
@@ -94,6 +101,16 @@
         <ShellContent Route="AgreementsPage"
                       ContentTemplate="{DataTemplate views:AgreementsPage}" />
     </FlyoutItem>
+
+    <!-- ⭐ Mi Ficha -->
+    <FlyoutItem Title="📘 Mi Ficha">
+        <ShellContent Route="FichaMenuPage"
+                      ContentTemplate="{DataTemplate views:FichaMenuPage}" />
+    </FlyoutItem>
+
+    <!-- ===========================
+         PÁGINAS OCULTAS
+         =========================== -->
 
     <ShellContent Route="PetFormPage"
                   ContentTemplate="{DataTemplate views:PetFormPage}"
@@ -135,12 +152,12 @@
                   ContentTemplate="{DataTemplate views:DashboardPage}"
                   FlyoutItemIsVisible="False" />
 
-    <!-- ⭐ AÑADIDO: RUTA PARA LA PÁGINA DE SELECCIÓN -->
+    <!-- ⭐ Ruta para elegir formulario -->
     <ShellContent Route="ChooseFormPage"
                   ContentTemplate="{DataTemplate views:ChooseFormPage}"
                   FlyoutItemIsVisible="False" />
 
-    <!-- ⭐⭐⭐ AÑADIDO: RUTAS PARA VER UBICACIÓN -->
+    <!-- ⭐ Rutas ubicación -->
     <ShellContent Route="VerUbicacionPage"
                   ContentTemplate="{DataTemplate views:VerUbicacionPage}"
                   FlyoutItemIsVisible="False" />
@@ -148,6 +165,15 @@
     <ShellContent Route="verubicacion"
                   ContentTemplate="{DataTemplate views:VerUbicacionPage}"
                   FlyoutItemIsVisible="False" />
+
+    <!-- ⭐⭐ ESTA ES LA QUE FALTABA ⭐⭐ -->
+    <ShellContent Route="FichaListPage"
+                  ContentTemplate="{DataTemplate views:FichaListPage}"
+                  FlyoutItemIsVisible="False" />
+
+    <!-- ===========================
+         FOOTER
+         =========================== -->
 
     <Shell.FlyoutFooter>
         <VerticalStackLayout Padding="20" Spacing="18">

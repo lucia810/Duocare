@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:Duocare.ViewModels"
+             x:Class="Duocare.Views.FichaMenuPage"
+             BackgroundColor="#0B0F19">
+
+    <ContentPage.BindingContext>
+        <vm:FichaMenuViewModel />
+    </ContentPage.BindingContext>
+
+    <ScrollView>
+        <VerticalStackLayout Padding="24" Spacing="28">
+
+            <!-- TÍTULO -->
+            <Label Text="Mi Ficha"
+                   FontSize="34"
+                   FontAttributes="Bold"
+                   TextColor="#FFFFFF"
+                   HorizontalOptions="Start" />
+
+            <!-- TARJETA PRINCIPAL -->
+            <Frame BackgroundColor="#111827"
+                   CornerRadius="22"
+                   Padding="24"
+                   HasShadow="True">
+
+                <Frame.Shadow>
+                    <Shadow Brush="#00000066"
+                            Offset="0,8"
+                            Radius="18"
+                            Opacity="0.55" />
+                </Frame.Shadow>
+
+                <VerticalStackLayout Spacing="26">
+
+                    <!-- BOTÓN CREAR FICHA -->
+                    <Frame Padding="16,10"
+                           BackgroundColor="#4F46E5"
+                           CornerRadius="14">
+                        <Label Text="Crear ficha"
+                               TextColor="White"
+                               FontSize="18"
+                               FontAttributes="Bold">
+                            <Label.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding CrearFichaCommand}" />
+                            </Label.GestureRecognizers>
+                        </Label>
+                    </Frame>
+
+                    <!-- BOTÓN VER FICHAS -->
+                    <Frame Padding="16,10"
+                           BackgroundColor="#6366F1"
+                           CornerRadius="14">
+                        <Label Text="Ver fichas"
+                               TextColor="White"
+                               FontSize="18"
+                               FontAttributes="Bold">
+                            <Label.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding VerFichaCommand}" />
+                            </Label.GestureRecognizers>
+                        </Label>
+                    </Frame>
+
+                </VerticalStackLayout>
+
+            </Frame>
+
+        </VerticalStackLayout>
+    </ScrollView>
+
+</ContentPage>

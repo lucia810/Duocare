@@ -28,6 +28,14 @@ public partial class AppShell : Shell
         Routing.RegisterRoute(nameof(PetFormPage), typeof(PetFormPage));
         Routing.RegisterRoute(nameof(CombinedFormPage), typeof(CombinedFormPage));
 
+        // ⭐ FICHA
+        Routing.RegisterRoute(nameof(FichaPage), typeof(FichaPage));
+        Routing.RegisterRoute(nameof(FichaMenuPage), typeof(FichaMenuPage));
+        Routing.RegisterRoute(nameof(FichaListPage), typeof(FichaListPage)); // ⭐ NECESARIO
+
+        // ⭐ PANTALLA DE SELECCIÓN
+        Routing.RegisterRoute(nameof(ChooseFormPage), typeof(ChooseFormPage));
+
         // EVENTOS
         Routing.RegisterRoute(nameof(EventDetailsPage), typeof(EventDetailsPage));
         Routing.RegisterRoute(nameof(CalendarEventPage), typeof(CalendarEventPage));
@@ -37,7 +45,7 @@ public partial class AppShell : Shell
         Routing.RegisterRoute(nameof(CitasPage), typeof(CitasPage));
         Routing.RegisterRoute(nameof(AboutPage), typeof(AboutPage));
 
-        // AJUSTES (⭐ NECESARIO)
+        // AJUSTES
         Routing.RegisterRoute(nameof(ChangePasswordPage), typeof(ChangePasswordPage));
         Routing.RegisterRoute(nameof(ChangeNamePage), typeof(ChangeNamePage));
         Routing.RegisterRoute(nameof(ChangePhotoPage), typeof(ChangePhotoPage));

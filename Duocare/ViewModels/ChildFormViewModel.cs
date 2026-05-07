@@ -7,6 +7,8 @@ using Microsoft.Maui.Storage;
 using System;
 using System.Collections.ObjectModel;
 using System.Text.Json;
+using System.Collections.Generic;
+using Duocare.Models;
 
 namespace Duocare.ViewModels;
 
@@ -38,7 +40,7 @@ public partial class ChildFormViewModel : ObservableObject
         RemoveChildCommand = new RelayCommand(OnRemoveChild);
 
         Age = "0 años";
-    } // [1](https://stackoverflow.com/questions/74026933/cannot-disable-jwt-claims-mapping-using-jwtsecuritytokenhandler-defaultinboundcl)
+    }
 
     private async void OnSave()
     {
@@ -55,7 +57,6 @@ public partial class ChildFormViewModel : ObservableObject
                 $"Alergias: {Allergies ?? ""}\n" +
                 $"Condiciones: {Conditions ?? ""}";
 
-            // ⭐ JSON estructurado
             var extraDataJson = JsonSerializer.Serialize(new
             {
                 age = Age ?? "",
@@ -65,7 +66,7 @@ public partial class ChildFormViewModel : ObservableObject
 
             var dto = new RecordCreateRequest(
                 Name: ChildName.Trim(),
-                Type: "Child",
+                Type: "Niño",   // ⭐ CAMBIADO
                 Medication: Medication ?? "",
                 MedicalData: medicalData,
                 Notes: "",
@@ -74,17 +75,57 @@ public partial class ChildFormViewModel : ObservableObject
 
             await _api.CreateRecordAsync(dto);
 
-            Preferences.Set("ProfileCompleted", true);
+            // ⭐⭐⭐ GUARDAR EN LA LISTA DE FICHAS ⭐⭐⭐
+            var email = Preferences.Get("CurrentUserEmail", "");
 
-            await Application.Current.MainPage.DisplayAlert("Guardado", "Ficha del niño guardada en el servidor", "OK");
+            // 1. Cargar lista existente
+            var json = Preferences.Get($"Fichas_{email}", "[]");
+            var lista = JsonSerializer.Deserialize<List<FichaModel>>(json) ?? new List<FichaModel>();
 
-            if (Shell.Current != null)
-                await Shell.Current.GoToAsync("//DashboardPage");
+            // 2. Crear ficha nueva (manteniendo ID si es edición)
+            var ficha = new FichaModel
+            {
+                Id = Preferences.Get("FichaEnEdicionId", Guid.NewGuid().ToString()),
+                Tipo = "Niño",   // ⭐ CAMBIADO
+                Datos = new Dictionary<string, string>
+                {
+                    { "Nombre", ChildName },
+                    { "Edad", Age },
+                    { "Alergias", Allergies },
+                    { "Condiciones", Conditions },
+                    { "Medicación", Medication }
+                }
+            };
+
+            // ⭐⭐⭐ EDICIÓN REAL (REEMPLAZAR, NO DUPLICAR) ⭐⭐⭐
+            var editId = Preferences.Get("FichaEnEdicionId", null);
+
+            if (editId != null)
+            {
+                var index = lista.FindIndex(f => f.Id == editId);
+
+                if (index != -1)
+                {
+                    lista[index] = ficha; // reemplazar
+                }
+
+                Preferences.Remove("FichaEnEdicion");
+                Preferences.Remove("FichaEnEdicionId");
+            }
             else
             {
-                Application.Current.MainPage = new AppShell();
-                await Shell.Current.GoToAsync("//DashboardPage");
+                lista.Add(ficha); // nueva ficha
             }
+
+            // 4. Guardar lista actualizada
+            Preferences.Set($"Fichas_{email}", JsonSerializer.Serialize(lista));
+
+            // ⭐ Marca de perfil completado
+            Preferences.Set("ProfileCompleted", true);
+
+            await Application.Current.MainPage.DisplayAlert("Guardado", "Ficha del niño guardada correctamente", "OK");
+
+            await Shell.Current.GoToAsync("//DashboardPage");
         }
         catch (Exception ex)
         {
@@ -96,11 +137,11 @@ public partial class ChildFormViewModel : ObservableObject
     {
         if (Shell.Current != null)
             await Shell.Current.GoToAsync(nameof(ChildFormPage));
-    } // [1](https://stackoverflow.com/questions/74026933/cannot-disable-jwt-claims-mapping-using-jwtsecuritytokenhandler-defaultinboundcl)
+    }
 
     private async void OnRemoveChild()
     {
         if (Shell.Current != null)
             await Shell.Current.GoToAsync("..");
-    } // [1](https://stackoverflow.com/questions/74026933/cannot-disable-jwt-claims-mapping-using-jwtsecuritytokenhandler-defaultinboundcl)
+    }
 }

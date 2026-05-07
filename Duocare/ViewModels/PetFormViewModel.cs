@@ -8,6 +8,7 @@ using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Text.Json;
+using Duocare.Models;
 
 namespace Duocare.ViewModels;
 
@@ -53,10 +54,9 @@ public partial class PetFormViewModel : ObservableObject
         AddPetCommand = new RelayCommand(OnAddPet);
         RemovePetCommand = new RelayCommand(OnRemovePet);
 
-        // Valores iniciales
         Species = "Perro";
         LoadBreeds("Perro");
-    } // [1](https://abp.io/community/articles/how-claim-type-works-in-asp-net-core-and-abp-framework-km5dw6g1)
+    }
 
     partial void OnSpeciesChanged(string value)
     {
@@ -65,14 +65,14 @@ public partial class PetFormViewModel : ObservableObject
             LoadBreeds(value);
             Breed = null;
         }
-    } // [1](https://abp.io/community/articles/how-claim-type-works-in-asp-net-core-and-abp-framework-km5dw6g1)
+    }
 
     private void LoadBreeds(string species)
     {
         Breeds.Clear();
         if (_breedsBySpecies.TryGetValue(species, out var list))
             foreach (var b in list) Breeds.Add(b);
-    } // [1](https://abp.io/community/articles/how-claim-type-works-in-asp-net-core-and-abp-framework-km5dw6g1)
+    }
 
     private async void OnSave()
     {
@@ -84,14 +84,12 @@ public partial class PetFormViewModel : ObservableObject
                 return;
             }
 
-            // Texto legible (para mostrar rápido)
             var medicalData =
                 $"Especie: {Species ?? ""}\n" +
                 $"Raza: {Breed ?? ""}\n" +
                 $"Edad: {Age ?? ""}\n" +
                 $"Alergias: {Allergies ?? ""}";
 
-            // ⭐ JSON estructurado (para futuro: filtros, estadísticas, etc.)
             var extraDataObj = new
             {
                 species = Species ?? "",
@@ -102,10 +100,9 @@ public partial class PetFormViewModel : ObservableObject
 
             var extraDataJson = JsonSerializer.Serialize(extraDataObj);
 
-            // ✅ DTO ahora incluye ExtraDataJson
             var dto = new RecordCreateRequest(
                 Name: PetName.Trim(),
-                Type: "Pet",
+                Type: "Mascota",   // ⭐ CAMBIADO
                 Medication: Medication ?? "",
                 MedicalData: medicalData,
                 Notes: "",
@@ -114,17 +111,57 @@ public partial class PetFormViewModel : ObservableObject
 
             await _api.CreateRecordAsync(dto);
 
-            Preferences.Set("ProfileCompleted", true);
+            // ⭐⭐⭐ GUARDAR EN LA LISTA DE FICHAS ⭐⭐⭐
+            var email = Preferences.Get("CurrentUserEmail", "");
 
-            await Application.Current.MainPage.DisplayAlert("Guardado", "Ficha de mascota guardada en el servidor", "OK");
+            // 1. Cargar lista existente
+            var json = Preferences.Get($"Fichas_{email}", "[]");
+            var lista = JsonSerializer.Deserialize<List<FichaModel>>(json) ?? new List<FichaModel>();
 
-            if (Shell.Current != null)
-                await Shell.Current.GoToAsync("//DashboardPage");
+            // 2. Crear ficha nueva (manteniendo ID si es edición)
+            var ficha = new FichaModel
+            {
+                Id = Preferences.Get("FichaEnEdicionId", Guid.NewGuid().ToString()),
+                Tipo = "Mascota",   // ⭐ CAMBIADO
+                Datos = new Dictionary<string, string>
+                {
+                    { "Nombre", PetName },
+                    { "Especie", Species },
+                    { "Raza", Breed },
+                    { "Edad", Age },
+                    { "Alergias", Allergies },
+                    { "Medicación", Medication }
+                }
+            };
+
+            // ⭐⭐⭐ EDICIÓN REAL (REEMPLAZAR, NO DUPLICAR) ⭐⭐⭐
+            var editId = Preferences.Get("FichaEnEdicionId", null);
+
+            if (editId != null)
+            {
+                var index = lista.FindIndex(f => f.Id == editId);
+
+                if (index != -1)
+                {
+                    lista[index] = ficha; // reemplazar
+                }
+
+                Preferences.Remove("FichaEnEdicion");
+                Preferences.Remove("FichaEnEdicionId");
+            }
             else
             {
-                Application.Current.MainPage = new AppShell();
-                await Shell.Current.GoToAsync("//DashboardPage");
+                lista.Add(ficha); // nueva ficha
             }
+
+            // 4. Guardar lista actualizada
+            Preferences.Set($"Fichas_{email}", JsonSerializer.Serialize(lista));
+
+            Preferences.Set("ProfileCompleted", true);
+
+            await Application.Current.MainPage.DisplayAlert("Guardado", "Ficha de mascota guardada correctamente", "OK");
+
+            await Shell.Current.GoToAsync("//DashboardPage");
         }
         catch (Exception ex)
         {
@@ -141,11 +178,11 @@ public partial class PetFormViewModel : ObservableObject
         Age = string.Empty;
         Allergies = string.Empty;
         Medication = string.Empty;
-    } // [1](https://abp.io/community/articles/how-claim-type-works-in-asp-net-core-and-abp-framework-km5dw6g1)
+    }
 
     private async void OnRemovePet()
     {
         if (Shell.Current != null)
             await Shell.Current.GoToAsync("..");
-    } // [1](https://abp.io/community/articles/how-claim-type-works-in-asp-net-core-and-abp-framework-km5dw6g1)
+    }
 }

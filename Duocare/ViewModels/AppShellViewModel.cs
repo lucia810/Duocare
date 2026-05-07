@@ -20,6 +20,7 @@ public partial class AppShellViewModel : ObservableObject
     public IRelayCommand GoToAboutCommand { get; }
     public IRelayCommand GoToSettingsCommand { get; }
     public IRelayCommand LogoutCommand { get; }
+    public IRelayCommand OpenFichaCommand { get; }
 
     public AppShellViewModel()
     {
@@ -42,6 +43,7 @@ public partial class AppShellViewModel : ObservableObject
         GoToAboutCommand = new RelayCommand(OnGoToAbout);
         GoToSettingsCommand = new RelayCommand(OnGoToSettings);
         LogoutCommand = new RelayCommand(OnLogout);
+        OpenFichaCommand = new RelayCommand(OpenFicha);
 
         WeakReferenceMessenger.Default.Register<UserPhotoChangedMessage>(this, (_, m) =>
         {
@@ -55,6 +57,17 @@ public partial class AppShellViewModel : ObservableObject
             if (!string.IsNullOrWhiteSpace(m.Value))
                 UserName = FormatName(m.Value);
         });
+    }
+
+    private async void OpenFicha()
+    {
+        var email = Preferences.Get("CurrentUserEmail", "");
+        var ficha = Preferences.Get($"FichaCompletada_{email}", false);
+
+        if (!ficha)
+            await Shell.Current.GoToAsync("//ChooseFormPage");
+        else
+            await Shell.Current.GoToAsync("//FichaPage");
     }
 
     private async void OnGoToDashboard() =>
